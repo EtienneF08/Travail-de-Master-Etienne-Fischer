@@ -42,9 +42,9 @@ ma <- rma(yi = logHR, sei = se, data = par_etude, method = "REML", test = "knha"
 AXE_AT <- log(c(0.05, 0.1, 0.25, 0.5, 1, 2, 4))
 k <- nrow(par_etude)
 png("results/meta/OS_AT_LT_vs_LR_VR.png", width = 2000, height = 550 + 150 * k, res = 220)
-par(mar = c(7, 4, 1, 2))
+par(mar = c(7.6, 4, 1, 2))
 fp <- forest(ma, atransf = exp, refline = 0, addfit = FALSE, xlab = "HR (LT vs LR + VR)",
-             alim = range(AXE_AT), at = AXE_AT, xlim = c(-8, 5), cex.axis = 0.75,
+             alim = range(AXE_AT), at = AXE_AT, xlim = c(-8, 5), cex = 1.1, cex.axis = 0.85,
              rows = (k + 2):3, ylim = c(0.5, k + 5),
              header = c("Study", "HR [95% CI]"))
 abline(h = 2)
@@ -55,10 +55,10 @@ addpoly(log(one_stage[1]), ci.lb = log(one_stage[2]), ci.ub = log(one_stage[3]),
         rows = 1, atransf = exp, mlab = "One-stage (stratified Cox)", cex = fp$cex)
 text(fp$xlim[2], 1, sprintf("%.2f [%.2f, %.2f]; %s", one_stage[1], one_stage[2], one_stage[3],
                             fmt_p(one_stage[4])), pos = 2, cex = fp$cex)
-mtext(sprintf("Pooled effect: %s", fmt_p(one_stage[4])), side = 1, line = 4.8, cex = 0.9)
+mtext(sprintf("Pooled effect: %s", fmt_p(one_stage[4])), side = 1, line = 4.8, cex = 1)
 mtext(sprintf("Heterogeneity: I² = %.0f%%; τ² = %.3f; p (Q test) %s",
               ma$I2, ma$tau2, sub("^p ", "", fmt_p(ma$QEp))),
-      side = 1, line = 5.9, cex = 0.9)
+      side = 1, line = 6, cex = 1)
 dev.off()
 
 print(within(par_etude, { logHR <- NULL; se <- NULL }), digits = 3)
