@@ -26,6 +26,7 @@ nom_cb <- c(Giuseppucci = "A.Giuseppuci", Poletto = "E.Poletto", Hidalgo = "E.Hi
             Ethun = "Ethnun CG.", Dong = "Y.Dong", Breuer = "E.Breuer", Croome = "P.Croome",
             Iwatsuki = "S.Iwatsuki", Robles = "R.Robles", Pichlmayr = "R.Pichlmayr")
 annee <- setNames(as.integer(cb$year[match(nom_cb, cb$Study)]), names(nom_cb))
+annee["Poletto"] <- 2026L   # CodeBook : 2025 ; année de publication retenue = 2026
 
 # ---------------------------------------------------------------------
 # Les analyses (principales et de sensibilité)
@@ -70,9 +71,9 @@ forest_harmonise <- function(par_etude, one_stage, fichier) {
   ma <- rma(yi = logHR, sei = se, data = pe, method = "REML", test = "knha", slab = lab)
 
   png(fichier, width = 2000, height = 550 + 150 * k, res = 220)
-  par(mar = c(7, 4, 1, 2))
+  par(mar = c(7.6, 4, 1, 2))
   fp <- forest(ma, atransf = exp, refline = 0, addfit = FALSE, xlab = "HR (LT vs LR)",
-               alim = range(AXE_AT), at = AXE_AT, xlim = c(-8, 5), cex.axis = 0.75,
+               alim = range(AXE_AT), at = AXE_AT, xlim = c(-8, 5), cex = 1.1, cex.axis = 0.85,
                rows = (k + 2):3, ylim = c(0.5, k + 5),
                header = c("Study", "HR [95% CI]"))
   abline(h = 2)
@@ -89,10 +90,10 @@ forest_harmonise <- function(par_etude, one_stage, fichier) {
   }
   text(fp$xlim[2], 1, sprintf("%.2f [%.2f, %.2f]; %s", pool["HR"], pool["inf"], pool["sup"], fmt_p(pool["p"])),
        pos = 2, cex = fp$cex)
-  mtext(sprintf("Pooled effect: %s", fmt_p(pool["p"])), side = 1, line = 4.8, cex = 0.9)
+  mtext(sprintf("Pooled effect: %s", fmt_p(pool["p"])), side = 1, line = 4.8, cex = 1)
   mtext(sprintf("Heterogeneity: I² = %.0f%%; τ² = %.3f; p (Q test) %s",
                 ma$I2, ma$tau2, sub("^p ", "", fmt_p(ma$QEp))),
-        side = 1, line = 5.9, cex = 0.9)
+        side = 1, line = 6, cex = 1)
   dev.off()
   list(ma = ma, pool = pool)
 }

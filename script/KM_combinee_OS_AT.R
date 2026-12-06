@@ -47,19 +47,31 @@ km_combinee <- function(ipd, png_out, titre) {
                     IC_inf = round(100 * s$lower, 1), IC_sup = round(100 * s$upper, 1),
                     n_risque = s$n.risk)
 
-  png(png_out, width = 2640, height = (2050) * 1.2, res = 300)
-  layout(matrix(1:3), heights = c(4, 1.25, 1.05))
-  par(mar = c(4, 10, 3, 5))
+  # Dimensions en pixels (300 dpi : 1 ligne de marge = 60 px). La zone de la courbe garde
+  # les proportions d'origine (PNG 2640 px de large, panneau courbe = 4 / (4 + 1.25 + 1.15) de 2050 * 1.2 px,
+  # marges 3 + 5 lignes en hauteur, 10 + 5 en largeur) mais est agrandie d'un facteur ECHELLE ;
+  # le texte et les panneaux du bas gardent leur taille en pixels.
+  ECHELLE <- 1.3
+  L <- 60
+  h0 <- 2050 * 1.2; tot0 <- (4 + 1.25 + 1.15)
+  zone_w <- (2640 - 15 * L) * ECHELLE
+  zone_h <- (h0 * 4 / tot0 - 8 * L) * ECHELLE
+  h_courbe <- zone_h + (5 + 1.5) * L
+  h_risque <- h0 * 1.25 / tot0
+  h_etudes <- h0 * 1.15 / tot0
+  png(png_out, width = zone_w + 15 * L, height = h_courbe + h_risque + h_etudes, res = 300)
+  layout(matrix(1:3), heights = c(h_courbe, h_risque, h_etudes))
+  par(mar = c(5, 10, 1.5, 5), cex = 1)   # layout() réduit cex à 0.66 : on le remet à 1
   plot(fit, col = COUL[c("LR", "LT")], lwd = 2, conf.int = FALSE, lty = 1,
-       mark.time = TRUE, cex = 0.6, xmax = HORIZON, xaxt = "n", las = 1,
-       xlab = "Months", ylab = "Overall survival", main = titre, cex.main = 1)
-  axis(1, at = seq(0, HORIZON, 12))
+       mark.time = TRUE, cex = 0.6, xmax = HORIZON, xaxt = "n", las = 1, cex.axis = 1.2, cex.lab = 1.3,
+       xlab = "Months", ylab = "Overall survival")
+  axis(1, at = seq(0, HORIZON, 12), cex.axis = 1.2)
   abline(v = c(12, 36, 60), col = "grey85", lty = 3)
   ns <- table(ipd$groupe); ev <- tapply(ipd$status, ipd$groupe, sum)
-  legend("topright", bty = "n", lwd = 2, col = COUL[c("LT", "LR")],
+  legend("topright", bty = "n", lwd = 2, cex = 1.1, col = COUL[c("LT", "LR")],
          legend = c(sprintf("LT (n = %d, %d deaths)", ns["LT"], ev["LT"]),
                     sprintf("LR (n = %d, %d deaths)", ns["LR"], ev["LR"])))
-  legend("bottomleft", bty = "n", cex = 0.8,
+  legend("bottomleft", bty = "n", cex = 0.95,
          legend = c(sprintf("HR LT vs LR (Cox stratified by study): %.2f [%.2f–%.2f]; %s",
                             hr[1], hr[2], hr[3], fmt_p(p_cox)),
                     sprintf("Stratified log-rank: %s", fmt_p(p_lr_strat))))
@@ -67,25 +79,23 @@ km_combinee <- function(ipd, png_out, titre) {
   # Table des patients à risque
   t_ar <- seq(0, HORIZON, 12)
   nr <- summary(fit, times = t_ar, extend = TRUE)
-  par(mar = c(1, 10, 1.5, 5))
+  par(mar = c(1, 10, 2, 5))
   plot(NA, xlim = c(0, HORIZON), ylim = c(0.5, 2.5), axes = FALSE, xlab = "", ylab = "")
-  title(main = "Number at risk", cex.main = 0.85, adj = 0)
-  # Tableau à bordures noires : une cellule par temps, centrée sur la graduation
+  title(main = "Number at risk", cex.main = 1.2, adj = 0)
+  # Une valeur par temps, centrée sur la graduation (sans bordures)
   for (i in 1:2) {
     g <- c("LT", "LR")[i]
-    rect(c(-12, t_ar - 6), 3 - i - 0.5, c(-6, t_ar + 6), 3 - i + 0.5,
-         border = "black", lwd = 1, xpd = NA)
-    text(-9, 3 - i, g, col = COUL[g], font = 2, xpd = NA)
-    text(t_ar, 3 - i, nr$n.risk[nr$strata == paste0("groupe=", g)], col = COUL[g], cex = 0.9)
+    text(-9, 3 - i, g, col = COUL[g], font = 2, cex = 1.2, xpd = NA)
+    text(t_ar, 3 - i, nr$n.risk[nr$strata == paste0("groupe=", g)], col = COUL[g], cex = 1.2, xpd = NA)
   }
 
   # Études incluses (n LT / n LR)
   n_et <- table(factor(ipd$etude, levels = names(etudes)), ipd$groupe)
   lib  <- sprintf("%s %d (LT %d / LR %d)", names(etudes), etudes, n_et[, "LT"], n_et[, "LR"])
-  par(mar = c(0.5, 10, 1.5, 5))
+  par(mar = c(0.5, 10, 2, 5))
   plot(NA, xlim = c(0, 1), ylim = c(0, 1), axes = FALSE, xlab = "", ylab = "")
-  title(main = sprintf("Included studies (k = %d)", length(etudes)), cex.main = 0.85, adj = 0)
-  text(rep(c(0, 0.5), each = 4), rep(c(0.85, 0.62, 0.39, 0.16), 2), lib, adj = 0, cex = 0.8)
+  title(main = sprintf("Included studies (k = %d)", length(etudes)), cex.main = 1.2, adj = 0)
+  text(rep(c(0, 0.55), each = 4), rep(c(0.85, 0.62, 0.39, 0.16), 2), lib, adj = 0, cex = 1, xpd = NA)
   dev.off()
 
   list(survie = tab, HR = hr, p_logrank = p_lr, p_logrank_strat = p_lr_strat, p_cox = p_cox)
